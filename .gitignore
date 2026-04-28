@@ -1,0 +1,56 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+
+# === Virtual environments ===
+venv/
+.venv/
+env/
+ENV/
+
+# === Environment / Secrets ===
+.env
+*.env
+*.key
+
+# === ML Model weights ===
+# Download yolov8n.pt from: https://github.com/ultralytics/assets/releases
+*.pt
+*.onnx
+*.weights
+
+# === Database ===
+database/parking.db
+*.db
+*.sqlite3
+
+# === Generated output ===
+output/
+reports/
+uploads/
+
+# === Data (exclude large images if needed) ===
+data/parking_zone.json
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Logs ===
+*.log

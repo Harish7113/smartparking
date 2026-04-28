@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SmartPark — Reservation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060910;--s1:#0b0f18;--s2:#111827;--border:rgba(255,255,255,0.08);--txt:#cdd5e0;--txt2:#677a92;--green:#00dba0;--blue:#4da8ff;--red:#ff4d73;--amber:#ffba40}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:2rem 1.75rem;width:100%;max-width:420px;text-align:center}
+
+.logo-row{display:flex;align-items:center;justify-content:center;gap:.65rem;margin-bottom:1.75rem}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--green),var(--blue));border-radius:11px;display:grid;place-items:center;font-size:1.2rem;flex-shrink:0}
+.logo-name{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+
+/* STATUS BADGE */
+.status-wrap{margin-bottom:1.5rem}
+.status-icon{font-size:3.5rem;margin-bottom:.6rem}
+.status-label{font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.status-sub{font-size:.82rem;color:var(--txt2)}
+
+.valid-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .9rem;border-radius:99px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.25rem}
+.valid-badge.ok{background:rgba(0,219,160,.12);color:var(--green);border:1px solid rgba(0,219,160,.25)}
+.valid-badge.cancelled{background:rgba(255,77,115,.12);color:var(--red);border:1px solid rgba(255,77,115,.25)}
+.valid-badge.expired{background:rgba(255,186,64,.12);color:var(--amber);border:1px solid rgba(255,186,64,.25)}
+
+/* DETAIL TABLE */
+.details{text-align:left;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:.65rem .9rem;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-size:.75rem;color:var(--txt2);font-weight:500}
+.detail-val{font-size:.8rem;font-weight:600;font-family:ui-monospace,monospace}
+
+/* slot color dots */
+.slot-a{color:#00dba0}.slot-b{color:#4da8ff}.slot-c{color:#ffba40}.slot-d{color:#b580ff}
+
+.footer{margin-top:1.5rem;font-size:.7rem;color:var(--txt2)}
+.footer a{color:var(--blue);text-decoration:none}
+
+/* NOT FOUND */
+.error-icon{font-size:3rem;margin-bottom:.75rem}
+.error-title{font-size:1.1rem;font-weight:700;color:var(--red);margin-bottom:.5rem}
+.error-sub{font-size:.82rem;color:var(--txt2)}
+</style>
+</head>
+<body>
+
+{% if valid and r %}
+  {% set today = import_today() if false else "" %}
+  <div class="card">
+    <div class="logo-row">
+      <div class="logo-icon">🅿</div>
+      <div class="logo-name">SmartPark</div>
+    </div>
+
+    <div class="status-wrap">
+      {% if r.status == 'active' %}
+        <div class="status-icon">✅</div>
+        <div class="status-label">Valid Reservation</div>
+        <div class="status-sub">This parking slot is reserved</div>
+      {% else %}
+        <div class="status-icon">❌</div>
+        <div class="status-label">Reservation Cancelled</div>
+        <div class="status-sub">This reservation is no longer active</div>
+      {% endif %}
+    </div>
+
+    <div class="valid-badge {{ 'ok' if r.status == 'active' else 'cancelled' }}">
+      {% if r.status == 'active' %}✓ Active{% else %}✗ Cancelled{% endif %}
+    </div>
+
+    <div class="details">
+      <div class="detail-row">
+        <span class="detail-key">Parking Block</span>
+        <span class="detail-val slot-{{ r.slot_name[-1].lower() }}">{{ r.slot_name }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Name</span>
+        <span class="detail-val">{{ r.name }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Vehicle No.</span>
+        <span class="detail-val" style="color:var(--cyan,#00d4e0);letter-spacing:.06em">{{ r.vehicle_no }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Date</span>
+        <span class="detail-val">{{ r.date }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Time Slot</span>
+        <span class="detail-val">{{ r.start_time }} – {{ r.end_time }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Booking Ref</span>
+        <span class="detail-val" style="font-size:.7rem;color:var(--txt2)">{{ r.qr_code[:12] }}…</span>
+      </div>
+    </div>
+
+    <div class="footer">SmartPark College Parking System</div>
+  </div>
+
+{% else %}
+  <div class="card">
+    <div class="logo-row">
+      <div class="logo-icon">🅿</div>
+      <div class="logo-name">SmartPark</div>
+    </div>
+    <div class="error-icon">🔍</div>
+    <div class="error-title">Reservation Not Found</div>
+    <div class="error-sub">This QR code is invalid or the reservation has been removed.</div>
+    <div class="footer" style="margin-top:1.25rem">SmartPark College Parking System</div>
+  </div>
+{% endif %}
+
+</body>
+</html>

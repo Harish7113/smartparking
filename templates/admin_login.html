@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartPark — Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060910;--s1:#0b0f18;--s2:#111827;--s3:#1a2436;--border:rgba(255,255,255,0.07);--txt:#cdd5e0;--txt2:#677a92;--green:#00dba0;--blue:#4da8ff;--red:#ff4d73;--amber:#ffba40}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;position:relative;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,219,160,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,219,160,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2.25rem;width:100%;max-width:400px;box-shadow:0 0 80px rgba(0,219,160,.07);animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.logo-row{display:flex;align-items:center;gap:.7rem;margin-bottom:2rem}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--green),var(--blue));border-radius:12px;display:grid;place-items:center;font-size:1.25rem;flex-shrink:0}
+.logo-name{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:600}
+.logo-sub{font-size:.68rem;color:var(--txt2);margin-top:2px}
+
+.admin-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(255,186,64,.1);border:1px solid rgba(255,186,64,.22);font-size:.65rem;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.1rem}
+
+h2{font-size:1.1rem;font-weight:600;margin-bottom:.3rem}
+.sub{font-size:.78rem;color:var(--txt2);margin-bottom:1.75rem}
+
+.field{margin-bottom:1rem}
+label{display:block;font-size:.72rem;color:var(--txt2);margin-bottom:.38rem;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+input{width:100%;background:var(--s2);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.65rem .9rem;color:var(--txt);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .18s}
+input:focus{border-color:var(--green)}
+
+.error{background:rgba(255,77,115,.1);border:1px solid rgba(255,77,115,.25);color:var(--red);border-radius:8px;padding:.58rem .85rem;font-size:.78rem;margin-bottom:1rem}
+
+.btn{width:100%;padding:.7rem;border:none;border-radius:8px;background:var(--green);color:#000;font-family:'Outfit',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .18s;margin-top:.5rem}
+.btn:hover{filter:brightness(1.1);box-shadow:0 0 20px rgba(0,219,160,.3)}
+
+.divider{display:flex;align-items:center;gap:.75rem;margin:1.5rem 0}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,.07)}
+.divider-text{font-size:.7rem;color:var(--txt3,#344556)}
+
+.student-link{display:block;text-align:center;padding:.65rem;border:1px solid rgba(255,255,255,.08);border-radius:8px;font-size:.8rem;color:var(--txt2);text-decoration:none;transition:all .15s}
+.student-link:hover{border-color:var(--blue);color:var(--blue)}
+
+.hint{margin-top:1.25rem;padding:.7rem;background:var(--s2);border-radius:8px;font-size:.72rem;color:var(--txt2);text-align:center;border:1px solid var(--border)}
+.hint b{color:var(--txt);font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo-row">
+    <div class="logo-icon">🅿</div>
+    <div><div class="logo-name">SmartPark</div><div class="logo-sub">College Parking System</div></div>
+  </div>
+
+  <div class="admin-badge">⚙ Admin Portal</div>
+  <h2>Admin Sign In</h2>
+  <p class="sub">Access the full monitoring dashboard</p>
+
+  {% if error %}
+  <div class="error">⚠ {{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="admin" autocomplete="username" required/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required/>
+    </div>
+    <button class="btn" type="submit">Sign In →</button>
+  </form>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-text">Are you a student?</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <a href="/student-login" class="student-link">Student Parking Portal →</a>
+
+  
+</div>
+</body>
+</html>

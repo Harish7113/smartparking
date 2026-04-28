@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartPark — Student Login</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060910;--s1:#0b0f18;--s2:#111827;--s3:#1a2436;--border:rgba(255,255,255,0.07);--txt:#cdd5e0;--txt2:#677a92;--txt3:#344556;--green:#00dba0;--blue:#4da8ff;--red:#ff4d73;--amber:#ffba40}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;position:relative;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(77,168,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(77,168,255,.02) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2.25rem;width:100%;max-width:420px;box-shadow:0 0 80px rgba(77,168,255,.06);animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.logo-row{display:flex;align-items:center;gap:.7rem;margin-bottom:2rem}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--green),var(--blue));border-radius:12px;display:grid;place-items:center;font-size:1.25rem;flex-shrink:0}
+.logo-name{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:600}
+.logo-sub{font-size:.68rem;color:var(--txt2);margin-top:2px}
+
+.student-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(77,168,255,.1);border:1px solid rgba(77,168,255,.22);font-size:.65rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.1rem}
+
+h2{font-size:1.1rem;font-weight:600;margin-bottom:.3rem}
+.sub{font-size:.78rem;color:var(--txt2);margin-bottom:2rem;line-height:1.6}
+
+/* Google button */
+.google-btn{
+  display:flex;align-items:center;justify-content:center;gap:.75rem;
+  width:100%;padding:.8rem 1rem;
+  background:#fff;color:#3c4043;
+  border:1px solid #dadce0;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:.88rem;
+  cursor:pointer;text-decoration:none;transition:all .18s;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.google-btn:hover{background:#f8f8f8;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.google-btn svg{flex-shrink:0}
+
+.error{background:rgba(255,77,115,.1);border:1px solid rgba(255,77,115,.25);color:var(--red);border-radius:8px;padding:.58rem .85rem;font-size:.78rem;margin-bottom:1.1rem}
+
+.not-configured{background:rgba(255,186,64,.08);border:1px solid rgba(255,186,64,.2);border-radius:12px;padding:1rem 1.1rem;text-align:center}
+.not-configured-title{font-size:.82rem;font-weight:600;color:var(--amber);margin-bottom:.4rem}
+.not-configured-sub{font-size:.75rem;color:var(--txt2);line-height:1.6}
+.not-configured-sub code{color:var(--amber);background:rgba(255,186,64,.08);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+
+.features{margin-top:1.75rem;display:grid;gap:.45rem}
+.feature{display:flex;align-items:flex-start;gap:.55rem;font-size:.75rem;color:var(--txt2)}
+.feature-icon{color:var(--green);flex-shrink:0;margin-top:1px;font-size:.85rem}
+
+.divider{display:flex;align-items:center;gap:.75rem;margin:1.5rem 0}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,.07)}
+.divider-text{font-size:.7rem;color:var(--txt3)}
+
+.admin-link{display:block;text-align:center;padding:.6rem;border:1px solid rgba(255,255,255,.07);border-radius:8px;font-size:.78rem;color:var(--txt2);text-decoration:none;transition:all .15s}
+.admin-link:hover{border-color:var(--amber);color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo-row">
+    <div class="logo-icon">🅿</div>
+    <div><div class="logo-name">SmartPark</div><div class="logo-sub">Student Parking Portal</div></div>
+  </div>
+
+  <div class="student-badge">🎓 Student Portal</div>
+  <h2>Student Sign In</h2>
+  <p class="sub">Sign in with your college Google account to book and manage your parking slot</p>
+
+  {% set error_param = request.args.get('error','') %}
+  {% if error_param == 'oauth_failed' %}
+  <div class="error">⚠ Google sign-in failed. Please try again.</div>
+  {% elif error_param == 'oauth_not_configured' %}
+  <div class="error">⚠ Google login is not yet configured. Contact your admin.</div>
+  {% endif %}
+
+  {% if google_configured %}
+    <a href="/google/login" class="google-btn">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </a>
+  {% else %}
+    <div class="not-configured">
+      <div class="not-configured-title">⚙ Google Login Not Configured</div>
+      <div class="not-configured-sub">
+        The admin needs to set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>
+        in <code>app.py</code>.<br/><br/>
+        See <code>GOOGLE_SETUP.md</code> for step-by-step instructions.
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="features">
+    <div class="feature"><span class="feature-icon">✓</span>Book parking slots in advance</div>
+    <div class="feature"><span class="feature-icon">✓</span>Get QR code for gate entry</div>
+    <div class="feature"><span class="feature-icon">✓</span>Track approval status in real time</div>
+    <div class="feature"><span class="feature-icon">✓</span>Your data is private — only you can see your bookings</div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-text">Admin?</span>
+    <div class="divider-line"></div>
+  </div>
+  <a href="/login" class="admin-link">Admin Portal →</a>
+</div>
+</body>
+</html>

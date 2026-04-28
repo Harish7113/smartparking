@@ -1,0 +1,21 @@
+# SmartPark Pro v3 — Python Dependencies
+# Install all: pip install -r requirements.txt
+
+# Core detection
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# Web server
+flask>=3.0.0
+
+# Google OAuth (student login)
+authlib>=1.3.0
+requests>=2.31.0
+
+# PDF Report Generation
+reportlab>=4.0.0
+
+# QR Code Generation
+qrcode[pil]>=7.4.0
+Pillow>=10.0.0

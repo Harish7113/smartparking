@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartPark — Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060910;--s1:#0b0f18;--s2:#111827;--s3:#1a2436;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --txt:#cdd5e0;--txt2:#677a92;--txt3:#344556;
+  --green:#00dba0;--blue:#4da8ff;--red:#ff4d73;--amber:#ffba40;--purple:#b57aff;
+}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(77,168,255,.02) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(77,168,255,.02) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ══ TOPBAR ══════════════════════════════════════════════════ */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem 1.5rem;
+  background:rgba(6,9,16,.9);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:.6rem}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--green),var(--blue));border-radius:10px;display:grid;place-items:center;font-size:1.1rem;flex-shrink:0}
+.logo-text .name{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.92rem}
+.logo-text .role{font-size:.62rem;color:var(--blue);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:.75rem}
+.user-info{display:flex;align-items:center;gap:.55rem}
+.user-avatar{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);object-fit:cover}
+.user-avatar-placeholder{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:.8rem;font-weight:500;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-email{font-size:.67rem;color:var(--txt2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{font-size:.75rem;padding:.35rem .8rem;background:transparent;border:1px solid rgba(255,77,115,.3);color:var(--red);border-radius:8px;cursor:pointer;text-decoration:none;transition:all .15s;white-space:nowrap}
+.btn-logout:hover{background:rgba(255,77,115,.1)}
+
+/* ══ LAYOUT ══════════════════════════════════════════════════ */
+.page{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem;position:relative;z-index:1}
+.page-title{font-size:1.5rem;font-weight:700;margin-bottom:.35rem}
+.page-title span{color:var(--green)}
+.page-sub{font-size:.82rem;color:var(--txt2);margin-bottom:2rem}
+
+/* ══ AVAILABILITY STRIP ══════════════════════════════════════ */
+.avail-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:1.75rem}
+@media(min-width:540px){.avail-strip{grid-template-columns:repeat(4,1fr)}}
+.avail-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;text-align:center;transition:border-color .2s}
+.avail-card:hover{border-color:var(--border2)}
+.avail-block{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--txt2);margin-bottom:.3rem}
+.avail-num{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:700;line-height:1}
+.avail-num.ok{color:var(--green)}
+.avail-num.low{color:var(--amber)}
+.avail-num.full{color:var(--red)}
+.avail-label{font-size:.67rem;color:var(--txt2);margin-top:.2rem}
+
+/* ══ TWO-COLUMN GRID ════════════════════════════════════════ */
+.grid2{display:grid;gap:1.25rem}
+@media(min-width:680px){.grid2{grid-template-columns:1fr 1fr}}
+
+/* ══ CARDS ══════════════════════════════════════════════════ */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.card-title{font-size:.92rem;font-weight:700;margin-bottom:.2rem}
+.card-sub{font-size:.75rem;color:var(--txt2);margin-bottom:1.25rem}
+
+/* ══ FORM ═══════════════════════════════════════════════════ */
+.field{margin-bottom:.9rem}
+label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--txt2);font-weight:600;margin-bottom:.35rem}
+input,select{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:.58rem .8rem;color:var(--txt);
+  font-family:'Outfit',sans-serif;font-size:.85rem;outline:none;
+  transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--green)}
+select option{background:var(--s2)}
+input[type=text]{text-transform:uppercase}
+input[type=text]::placeholder{text-transform:none}
+
+.btn-submit{
+  width:100%;padding:.68rem;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--green),#00b884);
+  color:#000;font-family:'Outfit',sans-serif;font-weight:700;
+  font-size:.88rem;cursor:pointer;transition:all .18s;margin-top:.35rem;
+  letter-spacing:.02em;
+}
+.btn-submit:hover{filter:brightness(1.08);box-shadow:0 0 20px rgba(0,219,160,.25)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;filter:none;box-shadow:none}
+
+/* ══ MESSAGES ═══════════════════════════════════════════════ */
+.msg{border-radius:10px;padding:.78rem .95rem;font-size:.8rem;margin-top:.85rem;display:none;line-height:1.6}
+.msg.show{display:block}
+.msg.ok{background:rgba(0,219,160,.08);border:1px solid rgba(0,219,160,.2);color:var(--green)}
+.msg.err{background:rgba(255,77,115,.08);border:1px solid rgba(255,77,115,.2);color:var(--red)}
+
+/* ══ REGISTRATIONS LIST ══════════════════════════════════════ */
+.reg-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.reg-hdr h2{font-size:.92rem;font-weight:700}
+.btn-refresh{font-size:.72rem;padding:.3rem .7rem;background:var(--s2);border:1px solid var(--border);color:var(--txt2);border-radius:7px;cursor:pointer;transition:all .15s}
+.btn-refresh:hover{border-color:var(--green);color:var(--green)}
+
+.reg-empty{text-align:center;padding:2.5rem 1rem;color:var(--txt2);font-size:.82rem}
+.reg-empty .icon{font-size:2rem;margin-bottom:.6rem}
+
+.reg-item{
+  background:var(--s2);border:1px solid var(--border);border-radius:12px;
+  padding:1rem 1.1rem;margin-bottom:.65rem;
+  display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:start;
+}
+.reg-item:last-child{margin-bottom:0}
+.reg-meta{font-size:.78rem;font-weight:600;margin-bottom:.3rem}
+.reg-detail{font-size:.72rem;color:var(--txt2);line-height:1.7}
+.reg-detail span{color:var(--txt)}
+.reg-actions{display:flex;flex-direction:column;gap:.4rem;align-items:flex-end}
+
+/* Status badges */
+.badge{display:inline-block;font-size:.62rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.badge-pending{background:rgba(255,186,64,.12);color:var(--amber);border:1px solid rgba(255,186,64,.25)}
+.badge-active,.badge-approved{background:rgba(0,219,160,.1);color:var(--green);border:1px solid rgba(0,219,160,.2)}
+.badge-cancelled,.badge-rejected{background:rgba(255,77,115,.1);color:var(--red);border:1px solid rgba(255,77,115,.2)}
+
+.btn-qr{
+  font-size:.7rem;padding:.3rem .65rem;background:transparent;
+  border:1px solid var(--border2);color:var(--txt2);border-radius:7px;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.btn-qr:hover{border-color:var(--blue);color:var(--blue)}
+.btn-qr.disabled{opacity:.4;cursor:not-allowed}
+
+/* ══ QR MODAL ═══════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:1.5rem;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--s1);border:1px solid var(--border2);border-radius:20px;
+  padding:2rem;max-width:340px;width:100%;text-align:center;
+  animation:popIn .2s ease;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.modal-title{font-size:.95rem;font-weight:700;margin-bottom:.25rem}
+.modal-sub{font-size:.72rem;color:var(--txt2);margin-bottom:1.25rem}
+.modal img{width:200px;height:200px;border-radius:10px;background:#fff;padding:6px}
+.modal-info{margin-top:1rem;font-size:.72rem;color:var(--txt2);line-height:1.8;text-align:left;background:var(--s2);border-radius:8px;padding:.75rem .9rem}
+.modal-info strong{color:var(--txt)}
+.modal-btns{display:flex;gap:.6rem;margin-top:1.1rem;justify-content:center}
+.btn-download{
+  font-size:.8rem;padding:.52rem 1.1rem;background:var(--green);color:#000;
+  border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:700;
+  cursor:pointer;transition:all .15s;
+}
+.btn-download:hover{filter:brightness(1.1)}
+.btn-close-modal{
+  font-size:.8rem;padding:.52rem 1rem;background:var(--s2);color:var(--txt2);
+  border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.btn-close-modal:hover{border-color:var(--red);color:var(--red)}
+
+/* ══ TOAST ══════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:300;
+  background:var(--s1);border:1px solid var(--border2);border-radius:10px;
+  padding:.65rem 1.1rem;font-size:.8rem;
+  opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;
+  max-width:280px;
+}
+.toast.show{opacity:1;transform:none}
+
+/* ══ PENDING INFO BOX ═══════════════════════════════════════ */
+.pending-info{
+  background:rgba(255,186,64,.06);border:1px solid rgba(255,186,64,.18);
+  border-radius:10px;padding:.75rem 1rem;font-size:.76rem;color:var(--amber);
+  margin-top:.85rem;line-height:1.65;display:none;
+}
+.pending-info.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ═══════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🅿</div>
+    <div class="logo-text">
+      <div class="name">SmartPark</div>
+      <div class="role">Student Portal</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-info">
+      {% if picture %}
+        <img class="user-avatar" src="{{ picture }}" alt="avatar" referrerpolicy="no-referrer"/>
+      {% else %}
+        <div class="user-avatar-placeholder">{{ username[0]|upper if username else 'S' }}</div>
+      {% endif %}
+      <div>
+        <div class="user-name">{{ username }}</div>
+        <div class="user-email">{{ email }}</div>
+      </div>
+    </div>
+    <a href="/logout" class="btn-logout">Sign Out</a>
+  </div>
+</div>
+
+<!-- ══ PAGE ══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <div class="page-title">Your <span>Parking Portal</span></div>
+  <div class="page-sub">Check real-time availability and register a parking slot below.</div>
+
+  <!-- Availability strip -->
+  <div class="avail-strip">
+    <div class="avail-card"><div class="avail-block">Block A</div><div class="avail-num" id="av0">—</div><div class="avail-label">available cars</div></div>
+    <div class="avail-card"><div class="avail-block">Block B</div><div class="avail-num" id="av1">—</div><div class="avail-label">available cars</div></div>
+    <div class="avail-card"><div class="avail-block">Block C</div><div class="avail-num" id="av2">—</div><div class="avail-label">available cars</div></div>
+    <div class="avail-card"><div class="avail-block">Block D</div><div class="avail-num" id="av3">—</div><div class="avail-label">available cars</div></div>
+  </div>
+
+  <div class="grid2">
+
+    <!-- ── REGISTRATION FORM ─────────────────────────────── -->
+    <div class="card">
+      <div class="card-title">Register Parking Slot</div>
+      <div class="card-sub">Your request will be sent to admin for approval.</div>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="fName" placeholder="Your full name" style="text-transform:none"/>
+      </div>
+      <div class="field">
+        <label>Vehicle Number</label>
+        <input type="text" id="fVehicle" placeholder="e.g. TN58AB1234"/>
+      </div>
+      <div class="field">
+        <label>Block / Slot</label>
+        <select id="fSlot">
+          <option value="0">Block A</option>
+          <option value="1">Block B</option>
+          <option value="2">Block C</option>
+          <option value="3">Block D</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="fDate"/>
+      </div>
+      <div class="field">
+        <label>Start Time</label>
+        <input type="time" id="fStart"/>
+      </div>
+      <div class="field">
+        <label>End Time</label>
+        <input type="time" id="fEnd"/>
+      </div>
+
+      <button class="btn-submit" id="submitBtn" onclick="submitReg()">Submit Registration →</button>
+
+      <div class="msg ok" id="msgOk"></div>
+      <div class="msg err" id="msgErr"></div>
+      <div class="pending-info" id="pendingInfo">
+        ⏳ Your registration is <strong>pending admin approval</strong>. Once approved, your QR code will appear in "My Registrations" below. You can come back anytime — your history is saved.
+      </div>
+    </div>
+
+    <!-- ── MY REGISTRATIONS ──────────────────────────────── -->
+    <div class="card">
+      <div class="reg-hdr">
+        <div>
+          <h2>My Registrations</h2>
+          <div style="font-size:.72rem;color:var(--txt2);margin-top:.15rem">All your past &amp; active bookings</div>
+        </div>
+        <button class="btn-refresh" onclick="loadMyRegs()">↻ Refresh</button>
+      </div>
+      <div id="regList"><div class="reg-empty"><div class="icon">🔄</div>Loading…</div></div>
+    </div>
+
+  </div><!-- end grid2 -->
+</div><!-- end page -->
+
+<!-- ══ QR MODAL ══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="qrModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title">🎫 Your Parking QR Code</div>
+    <div class="modal-sub">Show this at the gate for entry</div>
+    <img id="qrImg" src="" alt="QR Code"/>
+    <div class="modal-info" id="qrInfo"></div>
+    <div class="modal-btns">
+      <button class="btn-download" onclick="downloadQR()">⬇ Download</button>
+      <button class="btn-close-modal" onclick="document.getElementById('qrModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Helpers ────────────────────────────────────────────────
+let currentQR = null;
+
+function toast(msg, dur=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+// ── Pre-fill today ─────────────────────────────────────────
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('fDate').value = today;
+document.getElementById('fDate').min   = today;
+
+// ── Availability ───────────────────────────────────────────
+async function loadAvail(){
+  try{
+    const d = await fetch('/api/slot_availability').then(r=>r.json());
+    d.slots.forEach(s=>{
+      const el = document.getElementById('av'+s.slot_id);
+      if(!el) return;
+      el.textContent = s.avail_cars;
+      el.className   = 'avail-num';
+      if(s.avail_cars === 0)               el.classList.add('full');
+      else if(s.avail_cars < s.max_cars*0.2) el.classList.add('low');
+      else                                  el.classList.add('ok');
+    });
+  }catch(e){ console.warn('avail fetch failed',e); }
+}
+
+// ── Submit registration ────────────────────────────────────
+async function submitReg(){
+  const btn = document.getElementById('submitBtn');
+  const msgOk = document.getElementById('msgOk');
+  const msgErr= document.getElementById('msgErr');
+  const pInfo = document.getElementById('pendingInfo');
+  msgOk.classList.remove('show'); msgErr.classList.remove('show'); pInfo.classList.remove('show');
+
+  const name       = document.getElementById('fName').value.trim();
+  const vehicle_no = document.getElementById('fVehicle').value.trim().toUpperCase();
+  const slot_id    = document.getElementById('fSlot').value;
+  const date       = document.getElementById('fDate').value;
+  const start_time = document.getElementById('fStart').value;
+  const end_time   = document.getElementById('fEnd').value;
+
+  if(!name||!vehicle_no||!date||!start_time||!end_time){
+    msgErr.textContent='⚠ Please fill in all fields.'; msgErr.classList.add('show'); return;
+  }
+  if(start_time>=end_time){
+    msgErr.textContent='⚠ End time must be after start time.'; msgErr.classList.add('show'); return;
+  }
+
+  btn.disabled=true; btn.textContent='Submitting…';
+  try{
+    const res = await fetch('/api/reservations/create',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({slot_id,name,vehicle_no,date,start_time,end_time})
+    });
+    const data = await res.json();
+    if(res.ok && data.status==='created'){
+      const slotNames=['Block A','Block B','Block C','Block D'];
+      msgOk.innerHTML = `✅ Registered for <strong>${data.slot_name}</strong> on ${date}`;
+      msgOk.classList.add('show');
+      if(data.approval_required) pInfo.classList.add('show');
+      // Clear form
+      document.getElementById('fName').value='';
+      document.getElementById('fVehicle').value='';
+      // Reload registrations from DB
+      setTimeout(loadMyRegs, 600);
+    } else {
+      msgErr.textContent='⚠ '+(data.error||'Submission failed. Try again.');
+      msgErr.classList.add('show');
+    }
+  }catch(e){
+    msgErr.textContent='⚠ Network error. Please try again.';
+    msgErr.classList.add('show');
+  }
+  btn.disabled=false; btn.textContent='Submit Registration →';
+}
+
+// ── Load MY registrations from server (DB — persists across logins) ──
+async function loadMyRegs(){
+  const list = document.getElementById('regList');
+  list.innerHTML='<div class="reg-empty"><div class="icon">🔄</div>Loading…</div>';
+  try{
+    // /api/reservations returns only this student's own reservations
+    const d = await fetch('/api/reservations').then(r=>r.json());
+    const regs = d.reservations || [];
+    if(!regs.length){
+      list.innerHTML='<div class="reg-empty"><div class="icon">📋</div>No registrations yet.<br>Submit one using the form.</div>';
+      return;
+    }
+    list.innerHTML = regs.map(r => renderReg(r)).join('');
+  }catch(e){
+    list.innerHTML='<div class="reg-empty"><div class="icon">⚠</div>Failed to load. Click Refresh.</div>';
+  }
+}
+
+function statusBadge(s){
+  const map={
+    pending:'badge-pending',
+    active:'badge-active',
+    approved:'badge-active',
+    cancelled:'badge-cancelled',
+    rejected:'badge-rejected',
+  };
+  const label={pending:'⏳ Pending',active:'✅ Active',approved:'✅ Active',cancelled:'✗ Cancelled',rejected:'✗ Rejected'};
+  return `<span class="badge ${map[s]||'badge-pending'}">${label[s]||s}</span>`;
+}
+
+function renderReg(r){
+  const canQR = (r.status==='active'||r.status==='approved');
+  const qrBtn = canQR
+    ? `<button class="btn-qr" onclick="showQR('${r.qr_code}','${escape(JSON.stringify(r))}')">🎫 QR Code</button>`
+    : `<button class="btn-qr disabled" disabled title="Available once approved">🎫 QR Code</button>`;
+  return `
+  <div class="reg-item">
+    <div>
+      <div class="reg-meta">${r.slot_name} &nbsp;·&nbsp; <span style="font-family:'JetBrains Mono',monospace;font-size:.75rem">${r.vehicle_no}</span></div>
+      <div class="reg-detail">
+        <span>${r.name}</span><br>
+        ${r.date} &nbsp; ${r.start_time}–${r.end_time}<br>
+        ${r.reject_reason ? `<span style="color:var(--red);font-size:.7rem">Reason: ${r.reject_reason}</span><br>` : ''}
+        Registered: ${r.created_at.substring(0,16)}
+      </div>
+    </div>
+    <div class="reg-actions">
+      ${statusBadge(r.status)}
+      ${qrBtn}
+    </div>
+  </div>`;
+}
+
+// ── QR Modal ───────────────────────────────────────────────
+function showQR(qrCode, regJson){
+  currentQR = qrCode;
+  const r = JSON.parse(unescape(regJson));
+  document.getElementById('qrImg').src = '/api/reservations/'+qrCode+'/qr_image';
+  document.getElementById('qrInfo').innerHTML =
+    `<strong>Name:</strong> ${r.name}<br>
+     <strong>Vehicle:</strong> ${r.vehicle_no}<br>
+     <strong>Block:</strong> ${r.slot_name}<br>
+     <strong>Date:</strong> ${r.date}<br>
+     <strong>Time:</strong> ${r.start_time} – ${r.end_time}<br>
+     <strong>Status:</strong> ${r.status.toUpperCase()}`;
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('qrModal'))
+    document.getElementById('qrModal').classList.remove('open');
+}
+
+function downloadQR(){
+  if(!currentQR) return;
+  const a = document.createElement('a');
+  a.href = '/api/reservations/'+currentQR+'/qr_image';
+  a.download = 'parking_qr_'+currentQR+'.png';
+  a.click();
+  toast('QR code downloaded');
+}
+
+// ── Init ───────────────────────────────────────────────────
+loadAvail();
+loadMyRegs();
+setInterval(loadAvail, 30000);   // refresh availability every 30s
+</script>
+</body>
+</html>

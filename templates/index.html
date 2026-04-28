@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartPark Pro — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060910;--s1:#0b0f18;--s2:#111827;--s3:#1a2436;--s4:#212d40;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --txt:#cdd5e0;--txt2:#677a92;--txt3:#344556;
+  --green:#00dba0;--blue:#4da8ff;--amber:#ffba40;--red:#ff4d73;--purple:#b580ff;--cyan:#00d4e0;
+  --r:8px;--rl:14px;
+}
+html{font-size:13px}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--s4);border-radius:99px}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.6rem;background:var(--s1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:300;backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:.65rem}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--green),var(--blue));border-radius:9px;display:grid;place-items:center;font-size:1rem;flex-shrink:0}
+.logo-name{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:600}
+.logo-sub{font-size:.62rem;color:var(--txt2);margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:.7rem}
+.active-pill{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(0,219,160,.1);border:1px solid rgba(0,219,160,.22);font-size:.65rem;font-weight:600;color:var(--green);letter-spacing:.07em;text-transform:uppercase}
+.active-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hdr-ts{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txt3)}
+.notif-btn{position:relative;background:var(--s3);border:1px solid var(--border2);border-radius:8px;padding:.32rem .6rem;cursor:pointer;font-size:.85rem;transition:border-color .15s}
+.notif-btn:hover{border-color:var(--amber)}
+.notif-count{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border-radius:99px;font-size:.55rem;font-weight:700;padding:1px 5px;font-family:'JetBrains Mono',monospace;display:none}
+.logout-btn{background:var(--s3);border:1px solid var(--border2);border-radius:7px;padding:.32rem .7rem;cursor:pointer;font-size:.72rem;color:var(--txt2);font-family:'Outfit',sans-serif;transition:all .15s}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── NAV TABS ── */
+.nav-tabs{display:flex;gap:0;background:var(--s1);border-bottom:1px solid var(--border);padding:0 1.6rem;overflow-x:auto}
+.nav-tab{padding:.6rem 1.1rem;border:none;background:transparent;color:var(--txt2);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.nav-tab:hover{color:var(--txt)}
+.nav-tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* ── BUTTONS ── */
+.btn{padding:.4rem .9rem;border-radius:7px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500;font-size:.75rem;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem}
+.btn-green{background:var(--green);color:#000}.btn-green:hover{filter:brightness(1.1)}
+.btn-red{background:rgba(255,77,115,.12);color:var(--red);border:1px solid rgba(255,77,115,.22)}.btn-red:hover{background:rgba(255,77,115,.22)}
+.btn-ghost{background:var(--s3);color:var(--txt2);border:1px solid var(--border2)}.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.btn-amber{background:rgba(255,186,64,.12);color:var(--amber);border:1px solid rgba(255,186,64,.22)}.btn-amber:hover{background:rgba(255,186,64,.22)}
+.btn-blue{background:rgba(77,168,255,.12);color:var(--blue);border:1px solid rgba(77,168,255,.22)}.btn-blue:hover{background:rgba(77,168,255,.22)}
+.btn-purple{background:rgba(181,128,255,.12);color:var(--purple);border:1px solid rgba(181,128,255,.22)}.btn-purple:hover{background:rgba(181,128,255,.22)}
+.btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+.btn-sm{font-size:.68rem;padding:.28rem .6rem}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:.55rem;padding:.65rem 1.6rem;background:var(--s1);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.sep{width:1px;height:16px;background:var(--border2);margin:0 .15rem;flex-shrink:0}
+.tbar-lbl{font-size:.63rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em}
+
+/* ── PAGE SECTIONS ── */
+.page-section{display:none}.page-section.active{display:block}
+
+/* ── LAYOUT ── */
+.grid-2col{display:grid;grid-template-columns:1fr 310px;gap:1rem;padding:1rem 1.6rem;max-width:1760px;margin:0 auto}
+.left-col,.right-col{display:flex;flex-direction:column;gap:.9rem}
+.slots-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.full-page{padding:1rem 1.6rem;max-width:1400px;margin:0 auto}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:.85rem 1rem}
+.sec-title{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt2);margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── SLOT CARD ── */
+.slot-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s}
+.slot-card.running{border-color:rgba(0,219,160,.28);box-shadow:0 0 0 1px rgba(0,219,160,.08)}
+.slot-hdr{display:flex;align-items:center;justify-content:space-between;padding:.5rem .8rem;background:var(--s2);border-bottom:1px solid var(--border);gap:.45rem}
+.slot-id{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;background:var(--s4);color:var(--green);flex-shrink:0}
+.slot-title-w{flex:1;min-width:0}
+.slot-title{font-weight:600;font-size:.8rem}
+.slot-src{font-size:.6rem;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.slot-badges{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+.live-badge{font-size:.56rem;padding:2px 6px;border-radius:99px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.live-badge.live{background:rgba(0,219,160,.12);color:var(--green);border:1px solid rgba(0,219,160,.22)}
+.live-badge.idle{background:var(--s4);color:var(--txt3);border:1px solid var(--border)}
+.fps-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--txt3)}
+
+/* VIDEO */
+.video-wrap{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
+.slot-feed{width:100%;height:100%;object-fit:cover;display:none}
+.slot-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;color:var(--txt3);font-size:.7rem}
+.slot-ph svg{width:30px;height:30px;opacity:.2}
+
+/* source overlay */
+.src-ov{position:absolute;inset:0;background:rgba(6,9,16,.95);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.15rem;z-index:10}
+.src-ov.hidden{display:none}
+.src-tabs{display:flex;gap:.25rem;background:var(--s3);border-radius:7px;padding:3px}
+.src-tab{padding:.28rem .58rem;border-radius:5px;border:none;cursor:pointer;font-size:.68rem;font-weight:500;background:transparent;color:var(--txt2);transition:all .14s}
+.src-tab.active{background:var(--s2);color:var(--txt)}
+.src-panel{width:100%;display:none;flex-direction:column;gap:.4rem}
+.src-panel.active{display:flex}
+.src-input{width:100%;background:var(--s3);border:1px solid var(--border2);border-radius:6px;padding:.42rem .65rem;color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:.68rem;outline:none}
+.src-input:focus{border-color:var(--green)}
+.upload-drop{border:2px dashed var(--border2);border-radius:7px;padding:.75rem;text-align:center;cursor:pointer;transition:all .18s;font-size:.7rem;color:var(--txt2);line-height:1.6}
+.upload-drop:hover,.upload-drop:focus{border-color:var(--green);background:rgba(0,219,160,.04)}
+.upload-drop.ok{border-color:var(--green);color:var(--green)}.upload-drop.err{border-color:var(--red);color:var(--red)}
+.file-inp{display:none}
+
+/* PLATES strip */
+.plates-strip{padding:.4rem .7rem;background:var(--s2);border-top:1px solid var(--border);min-height:26px;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.plate-tag{background:var(--s4);border:1px solid var(--border2);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.62rem;padding:2px 7px;color:var(--cyan)}
+.plates-lbl{font-size:.6rem;color:var(--txt3);flex-shrink:0}
+
+/* STATS STRIP */
+.slot-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.ss{padding:.44rem .5rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:1px}
+.ss:last-child{border-right:none}
+.ss-lbl{font-size:.56rem;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em}
+.ss-val{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;line-height:1.25}
+.ss-sub{font-size:.56rem;color:var(--txt3)}
+.cv-g{color:var(--green)}.cv-b{color:var(--blue)}.cv-a{color:var(--amber)}.cv-r{color:var(--red)}.cv-p{color:var(--purple)}.cv-c{color:var(--cyan)}
+
+/* SLOT FOOTER */
+.slot-footer{display:flex;gap:.3rem;padding:.45rem .65rem;border-top:1px solid var(--border);background:var(--s2);align-items:center;flex-wrap:wrap}
+.slot-footer .sp{flex:1}
+
+/* CUMULATIVE */
+.cum-section{background:var(--s1);border:1px solid var(--border);border-radius:var(--rl);padding:.9rem 1rem}
+.cum-bigs{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-bottom:.8rem}
+.cum-big{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:.65rem .8rem;position:relative;overflow:hidden}
+.cum-big::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.cum-big.g::before{background:linear-gradient(90deg,var(--green),transparent)}.cum-big.b::before{background:linear-gradient(90deg,var(--blue),transparent)}.cum-big.a::before{background:linear-gradient(90deg,var(--amber),transparent)}.cum-big.p::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.cum-big-lbl{font-size:.56rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem}
+.cum-big-val{font-family:'JetBrains Mono',monospace;font-size:1.55rem;font-weight:600;line-height:1}
+.cum-big-sub{font-size:.56rem;color:var(--txt3);margin-top:2px}
+
+.cap-row{margin-bottom:.75rem}.cap-row:last-of-type{margin-bottom:0}
+.cap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cap-head-lbl{font-size:.7rem;font-weight:500}.cap-head-pct{font-family:'JetBrains Mono',monospace;font-size:.68rem}
+.cap-bg{background:var(--s3);border-radius:99px;height:6px;overflow:hidden}
+.cap-fg{height:100%;border-radius:99px;transition:width .85s cubic-bezier(.4,0,.2,1)}
+.cap-sub{font-size:.58rem;color:var(--txt3);margin-top:3px}
+.chart-wrap{height:110px;position:relative}
+
+/* SGO grid */
+.sgo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.75rem}
+.sgo-cell{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:.5rem .6rem}
+.sgo-name{font-size:.6rem;color:var(--txt2);margin-bottom:.25rem;font-weight:500}
+.sgo-v{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600}
+.sgo-u{font-size:.56rem;color:var(--txt3)}
+.sgo-bar{height:3px;border-radius:99px;margin-top:4px;transition:width .6s}
+
+/* Right col breakdown */
+.stab-row{display:flex;gap:.22rem;background:var(--s2);border-radius:7px;padding:3px;margin-bottom:.65rem}
+.stab{flex:1;padding:.26rem;border-radius:5px;border:none;cursor:pointer;font-size:.65rem;font-weight:500;background:transparent;color:var(--txt2);transition:all .14s;text-align:center}
+.stab.active{background:var(--s1);color:var(--txt)}.stab.live-t{color:var(--green)}
+.bd-hdr{display:flex;justify-content:flex-end;gap:.7rem;margin-bottom:.25rem}
+.bd-col{font-size:.56rem;color:var(--txt3);min-width:26px;text-align:right}
+.bd-row{display:flex;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--border)}.bd-row:last-child{border-bottom:none}
+.bd-dot{width:6px;height:6px;border-radius:50%;margin-right:.42rem;flex-shrink:0}
+.bd-name{font-size:.7rem;flex:1}
+.bd-vals{display:flex;gap:.7rem}.bd-val{font-family:'JetBrains Mono',monospace;font-size:.68rem;min-width:26px;text-align:right}
+.cap-row-sm{margin-bottom:.55rem}.cap-row-sm:last-child{margin-bottom:0}
+
+/* ══════════════════════════════════════════
+   ANALYTICS PAGE
+══════════════════════════════════════════ */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.peak-banner{background:var(--s2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1.25rem;margin-bottom:1rem}
+.peak-icon{font-size:2.2rem}
+.peak-label{font-size:.62rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.25rem}
+.peak-val{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:600;color:var(--amber);line-height:1}
+.peak-sub{font-size:.72rem;color:var(--txt2);margin-top:.25rem}
+.chart-wrap-lg{height:220px;position:relative}
+.chart-wrap-md{height:170px;position:relative}
+
+/* ══════════════════════════════════════════
+   PLATES PAGE
+══════════════════════════════════════════ */
+.plates-table{width:100%;border-collapse:collapse}
+.plates-table th{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;padding:.5rem .7rem;border-bottom:1px solid var(--border2);text-align:left}
+.plates-table td{font-size:.75rem;padding:.48rem .7rem;border-bottom:1px solid var(--border)}
+.plates-table tr:last-child td{border-bottom:none}
+.plates-table tr:hover td{background:var(--s2)}
+.plate-chip{display:inline-block;background:var(--s3);border:1px solid var(--border2);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.75rem;padding:2px 9px;color:var(--cyan);letter-spacing:.08em}
+.filter-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.85rem;flex-wrap:wrap}
+
+/* ══════════════════════════════════════════
+   RESERVATIONS PAGE
+══════════════════════════════════════════ */
+.res-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1rem}
+.form-group{display:flex;flex-direction:column;gap:.3rem}
+.form-label{font-size:.68rem;color:var(--txt2);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.form-input{background:var(--s2);border:1px solid var(--border2);border-radius:7px;padding:.5rem .75rem;color:var(--txt);font-family:'Outfit',sans-serif;font-size:.82rem;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--green)}
+.form-select{background:var(--s2);border:1px solid var(--border2);border-radius:7px;padding:.5rem .75rem;color:var(--txt);font-family:'Outfit',sans-serif;font-size:.82rem;outline:none;appearance:none;cursor:pointer}
+.form-select:focus{border-color:var(--green)}
+.res-table{width:100%;border-collapse:collapse}
+.res-table th{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--txt2);text-transform:uppercase;letter-spacing:.08em;padding:.5rem .6rem;border-bottom:1px solid var(--border2);text-align:left}
+.res-table td{font-size:.73rem;padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.res-table tr:hover td{background:var(--s2)}
+.status-pill{font-size:.6rem;padding:2px 8px;border-radius:99px;font-weight:600;text-transform:uppercase}
+.status-active{background:rgba(0,219,160,.12);color:var(--green);border:1px solid rgba(0,219,160,.22)}
+.status-cancelled{background:rgba(255,77,115,.1);color:var(--red);border:1px solid rgba(255,77,115,.2)}
+.qr-modal-img{width:200px;height:200px;border-radius:8px;border:4px solid var(--s2)}
+
+/* ══════════════════════════════════════════
+   NOTIFICATIONS PANEL
+══════════════════════════════════════════ */
+.notif-panel{position:fixed;top:60px;right:1rem;width:320px;background:var(--s1);border:1px solid var(--border2);border-radius:var(--rl);z-index:500;box-shadow:0 8px 40px rgba(0,0,0,.5);display:none;flex-direction:column;max-height:420px;overflow:hidden}
+.notif-panel.open{display:flex}
+.notif-hdr{display:flex;align-items:center;justify-content:space-between;padding:.65rem .9rem;border-bottom:1px solid var(--border)}
+.notif-hdr-title{font-size:.75rem;font-weight:600}
+.notif-body{overflow-y:auto;flex:1}
+.notif-item{display:flex;gap:.6rem;padding:.6rem .9rem;border-bottom:1px solid var(--border);animation:slideIn .2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.notif-item:last-child{border-bottom:none}
+.notif-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.notif-text{flex:1}
+.notif-title{font-size:.75rem;font-weight:600;margin-bottom:2px}
+.notif-body-txt{font-size:.7rem;color:var(--txt2)}
+.notif-time{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--txt3)}
+.notif-empty{padding:1.5rem;text-align:center;color:var(--txt3);font-size:.78rem}
+
+/* QR preview */
+.qr-preview-box{background:var(--s2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;text-align:center;display:none}
+.qr-preview-box.show{display:block}
+.qr-detail-row{display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.75rem}
+.qr-detail-row:last-child{border-bottom:none}
+.qr-detail-key{color:var(--txt2)}
+.qr-detail-val{font-family:'JetBrains Mono',monospace;color:var(--txt)}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal-box{background:var(--s1);border:1px solid var(--border2);border-radius:20px;padding:1.75rem;min-width:320px;max-width:90vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:1rem;font-weight:600;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.modal-x{position:absolute;top:1rem;right:1.5rem;font-size:1.4rem;color:var(--txt2);cursor:pointer}
+.modal img.qr-img{border-radius:8px;margin:0 auto .85rem;display:block}
+
+/* TOAST */
+.toast{position:fixed;bottom:1rem;right:1rem;z-index:998;background:var(--s2);border:1px solid var(--green);color:var(--green);padding:.48rem .9rem;border-radius:7px;font-size:.72rem;animation:fadeUp .18s ease;pointer-events:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* RESPONSIVE */
+@media(max-width:1260px){.grid-2col{grid-template-columns:1fr}}
+@media(max-width:820px){.slots-grid{grid-template-columns:1fr}.cum-bigs{grid-template-columns:repeat(2,1fr)}.analytics-grid{grid-template-columns:1fr}.res-form-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.cum-bigs{grid-template-columns:1fr}.sgo-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-hdr">
+    <span class="notif-hdr-title">🔔 Alerts</span>
+    <div style="display:flex;gap:.4rem">
+      <button class="btn btn-ghost btn-sm" onclick="clearNotifs()">Clear all</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeNotifPanel()">✕</button>
+    </div>
+  </div>
+  <div class="notif-body" id="notif-body">
+    <div class="notif-empty">No alerts yet</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🅿</div>
+    <div><div class="logo-name">SmartPark</div><div class="logo-sub">College Parking Detection System</div></div>
+  </div>
+  <div class="hdr-right">
+    <div class="active-pill"><div class="active-dot"></div><span id="active-count">0 Active</span></div>
+    <div class="hdr-ts" id="global-ts">—</div>
+    <button class="notif-btn" onclick="toggleNotifPanel()" title="Notifications">
+      🔔<span class="notif-count" id="notif-count">0</span>
+    </button>
+    <a href="/logout"><button class="logout-btn">Sign out</button></a>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchPage('dashboard',this)">🎥 Live Monitor</button>
+  <button class="nav-tab" onclick="switchPage('analytics',this)">📊 Peak Analytics</button>
+  <button class="nav-tab" onclick="switchPage('plates',this)">🔎 License Plates</button>
+  <button class="nav-tab" onclick="switchPage('reservations',this)">📋 Reservations</button>
+  <button class="nav-tab" onclick="switchPage('reports',this)">📄 PDF Reports</button>
+</div>
+
+<!-- TOOLBAR (dashboard only) -->
+<div class="toolbar" id="main-toolbar">
+  <span class="tbar-lbl">All Slots:</span>
+  <button class="btn btn-green btn-sm" onclick="startAll()">▶ Start All</button>
+  <button class="btn btn-red   btn-sm" onclick="stopAll()">■ Stop All</button>
+  <div class="sep"></div>
+  <button class="btn btn-ghost btn-sm" onclick="configAll()">⚙ Configure Sources</button>
+  <button class="btn btn-amber btn-sm" onclick="snapshotAll()">📷 Snapshot All</button>
+  <div class="sep"></div>
+  <span style="font-size:.6rem;color:var(--txt3)">4 threads · YOLOv8n · EasyOCR LPR</span>
+</div>
+
+<!-- ═══════════════════════════ DASHBOARD PAGE ═══════════════════════════ -->
+<div class="page-section active" id="page-dashboard">
+  <div class="grid-2col">
+    <div class="left-col">
+      <div class="slots-grid" id="slots-grid"></div>
+      <div class="cum-section">
+        <div class="sec-title">📊 Cumulative — All 4 Slots</div>
+        <div class="cum-bigs">
+          <div class="cum-big g"><div class="cum-big-lbl">Total 2-Wheelers</div><div class="cum-big-val cv-g" id="cum-two">0</div><div class="cum-big-sub">bikes + motorcycles</div></div>
+          <div class="cum-big b"><div class="cum-big-lbl">Cars / Heavy</div><div class="cum-big-val cv-b" id="cum-four">0</div><div class="cum-big-sub">cars, buses, trucks</div></div>
+          <div class="cum-big a"><div class="cum-big-lbl">Grand Total</div><div class="cum-big-val cv-a" id="cum-total">0</div><div class="cum-big-sub">all vehicles in zones</div></div>
+          <div class="cum-big p"><div class="cum-big-lbl">Active Slots</div><div class="cum-big-val cv-p" id="cum-active">0</div><div class="cum-big-sub">of 4 running</div></div>
+        </div>
+        <div class="cap-row">
+          <div class="cap-head"><span class="cap-head-lbl">🚗 Car Capacity</span><span class="cap-head-pct" id="cum-car-pct">0%</span></div>
+          <div class="cap-bg"><div class="cap-fg" id="cum-car-bar" style="width:0%;background:linear-gradient(90deg,var(--blue),#74c0fc)"></div></div>
+          <div class="cap-sub"><span id="cum-car-used">0</span>/<span id="cum-car-max">200</span> used &middot; <span id="cum-avail-cars">200</span> free</div>
+        </div>
+        <div class="cap-row">
+          <div class="cap-head"><span class="cap-head-lbl">🏍 Bike Capacity</span><span class="cap-head-pct" id="cum-bike-pct">0%</span></div>
+          <div class="cap-bg"><div class="cap-fg" id="cum-bike-bar" style="width:0%;background:linear-gradient(90deg,var(--green),#51e3bc)"></div></div>
+          <div class="cap-sub"><span id="cum-bike-used">0</span>/<span id="cum-bike-max">1250</span> used &middot; <span id="cum-avail-bikes">1250</span> free</div>
+        </div>
+        <div style="margin-top:.75rem"><div class="sec-title" style="font-size:.56rem;margin-bottom:.4rem">Live count history</div><div class="chart-wrap"><canvas id="cum-chart"></canvas></div></div>
+        <div class="sec-title" style="margin-top:.75rem;font-size:.56rem;margin-bottom:.45rem">Per-slot snapshot</div>
+        <div class="sgo-grid" id="sgo-grid"></div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.65rem">🔢 Slot Totals</div>
+        <div id="slot-summary-rows"></div>
+        <div style="display:flex;justify-content:flex-end;gap:.55rem;padding-top:.3rem">
+          <span style="font-size:.56rem;color:var(--txt3);min-width:26px;text-align:right">2W</span>
+          <span style="font-size:.56rem;color:var(--txt3);min-width:26px;text-align:right">4W</span>
+          <span style="font-size:.56rem;color:var(--txt3);min-width:26px;text-align:right">Tot</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.55rem">🔍 Vehicle Breakdown</div>
+        <div class="stab-row" id="breakdown-tabs">
+          <button class="stab active" onclick="setBreakdownTab(-1,this)">All</button>
+          <button class="stab" onclick="setBreakdownTab(0,this)">A</button>
+          <button class="stab" onclick="setBreakdownTab(1,this)">B</button>
+          <button class="stab" onclick="setBreakdownTab(2,this)">C</button>
+          <button class="stab" onclick="setBreakdownTab(3,this)">D</button>
+        </div>
+        <div class="bd-hdr"><span class="bd-col">Zone</span><span class="bd-col">Frame</span></div>
+        <div id="breakdown-body"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.65rem">📈 Per-Slot Car Capacity</div>
+        <div id="per-slot-cap"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.55rem">📉 Slot History</div>
+        <div class="stab-row" id="hist-tabs">
+          <button class="stab active" onclick="setHistTab(0,this)">A</button>
+          <button class="stab" onclick="setHistTab(1,this)">B</button>
+          <button class="stab" onclick="setHistTab(2,this)">C</button>
+          <button class="stab" onclick="setHistTab(3,this)">D</button>
+        </div>
+        <div class="chart-wrap"><canvas id="slot-hist-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ANALYTICS PAGE ═══════════════════════════ -->
+<div class="page-section" id="page-analytics">
+  <div class="full-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+      <h2 style="font-size:1rem;font-weight:600">Peak Hour Analysis</h2>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span style="font-size:.72rem;color:var(--txt2)">Analyze last</span>
+        <select id="peak-days" class="form-select" style="width:auto;padding:.3rem .6rem;font-size:.75rem" onchange="loadPeakData()">
+          <option value="1">1 day</option>
+          <option value="7" selected>7 days</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+        </select>
+        <button class="btn btn-blue btn-sm" onclick="loadPeakData()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="peak-banner" id="peak-banner">
+      <div class="peak-icon">🏆</div>
+      <div>
+        <div class="peak-label">Peak Hour</div>
+        <div class="peak-val" id="peak-hour-val">—</div>
+        <div class="peak-sub" id="peak-hour-sub">Loading data…</div>
+      </div>
+    </div>
+    <div class="analytics-grid">
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.6rem">Average Vehicles by Hour (All Slots)</div>
+        <div class="chart-wrap-lg"><canvas id="peak-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.6rem">2-Wheelers vs Cars by Hour</div>
+        <div class="chart-wrap-lg"><canvas id="peak-split-chart"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="sec-title" style="margin-bottom:.65rem">Hourly Breakdown Table</div>
+      <div id="peak-table-wrap" style="overflow-x:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PLATES PAGE ═══════════════════════════ -->
+<div class="page-section" id="page-plates">
+  <div class="full-page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+      <h2 style="font-size:1rem;font-weight:600">License Plate Recognition Log</h2>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span style="font-size:.72rem;color:var(--txt2)">Filter by slot:</span>
+        <select id="plate-slot-filter" class="form-select" style="width:auto;padding:.3rem .6rem;font-size:.75rem" onchange="loadPlates()">
+          <option value="">All Slots</option>
+          <option value="0">Block A</option>
+          <option value="1">Block B</option>
+          <option value="2">Block C</option>
+          <option value="3">Block D</option>
+        </select>
+        <button class="btn btn-blue btn-sm" onclick="loadPlates()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:.85rem;background:rgba(0,212,224,.06);border-color:rgba(0,212,224,.2)">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <span style="font-size:1.4rem">🔎</span>
+        <div>
+          <div style="font-size:.8rem;font-weight:600;color:var(--cyan);margin-bottom:2px">EasyOCR License Plate Recognition</div>
+          <div style="font-size:.72rem;color:var(--txt2)">Automatically reads plates from cars/trucks detected in the parking zone. Results appear here in real time. Requires <code style="color:var(--cyan)">pip install easyocr</code>.</div>
+        </div>
+        <div id="lpr-status" style="flex-shrink:0;font-size:.72rem;padding:.3rem .7rem;border-radius:7px;background:var(--s3);color:var(--txt2)">Checking…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="plates-table-wrap" style="overflow-x:auto">
+        <div style="color:var(--txt3);font-size:.78rem;padding:.5rem 0">Loading plates…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ RESERVATIONS PAGE ═══════════════════════════ -->
+<div class="page-section" id="page-reservations">
+  <div class="full-page">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start">
+
+      <!-- Create form -->
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.9rem">📋 New Reservation + QR Code</div>
+        <div class="res-form-grid">
+          <div class="form-group" style="grid-column:span 2">
+            <label class="form-label">Parking Block</label>
+            <select id="res-slot" class="form-select">
+              <option value="0">Block A</option>
+              <option value="1">Block B</option>
+              <option value="2">Block C</option>
+              <option value="3">Block D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student / Staff Name</label>
+            <input class="form-input" id="res-name" type="text" placeholder="Full name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vehicle Number</label>
+            <input class="form-input" id="res-vehicle" type="text" placeholder="TN01AB1234"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input class="form-input" id="res-date" type="date"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Start Time</label>
+            <input class="form-input" id="res-start" type="time" value="08:00"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Time</label>
+            <input class="form-input" id="res-end" type="time" value="17:00"/>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%;margin-top:.85rem;justify-content:center;padding:.6rem" onclick="createReservation()">
+          ✚ Create Reservation &amp; Generate QR
+        </button>
+
+        <!-- QR preview -->
+        <div class="qr-preview-box" id="qr-preview-box">
+          <div style="font-size:.7rem;color:var(--green);font-weight:600;margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">✓ Reservation Created</div>
+          <img id="qr-img-preview" src="" alt="QR Code" style="width:160px;height:160px;border-radius:8px;margin:0 auto .75rem;display:block;border:3px solid var(--s3)"/>
+          <div id="qr-details"></div>
+          <div style="display:flex;gap:.5rem;margin-top:.85rem;justify-content:center">
+            <button class="btn btn-ghost btn-sm" onclick="downloadQR()">⬇ Download QR</button>
+            <button class="btn btn-blue btn-sm" onclick="printQR()">🖨 Print</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reservations list -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+          <div class="sec-title" style="margin-bottom:0">Parking Registrations</div>
+          <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="loadReservations()">All</button>
+            <button class="btn btn-ghost btn-sm" style="color:#f5c842;border-color:#f5c84244" onclick="loadReservations('pending')">Pending</button>
+            <button class="btn btn-ghost btn-sm" style="color:#00dba0;border-color:#00dba044" onclick="loadReservations('approved')">Approved</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadReservations()">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:520px;overflow-y:auto">
+          <div id="res-table-wrap"><div style="color:var(--txt3);font-size:.78rem;padding:.5rem 0">Loading…</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ REPORTS PAGE ═══════════════════════════ -->
+<div class="page-section" id="page-reports">
+  <div class="full-page">
+    <div style="max-width:640px;margin:0 auto">
+      <h2 style="font-size:1rem;font-weight:600;margin-bottom:1.1rem">📄 Generate PDF Report</h2>
+
+      <div class="card" style="margin-bottom:1rem;background:rgba(77,168,255,.05);border-color:rgba(77,168,255,.2)">
+        <div style="display:flex;gap:.75rem;align-items:flex-start">
+          <span style="font-size:1.4rem">📊</span>
+          <div>
+            <div style="font-size:.82rem;font-weight:600;color:var(--blue);margin-bottom:3px">Auto-Generated Parking Report</div>
+            <div style="font-size:.73rem;color:var(--txt2);line-height:1.6">The PDF includes daily summaries per block, peak hour analysis, hourly breakdown table, and all detected license plates for the selected date. Requires <code style="color:var(--blue)">pip install reportlab</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:.9rem">Report Configuration</div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label class="form-label">Report Date</label>
+          <input class="form-input" id="report-date" type="date" style="max-width:260px"/>
+        </div>
+        <button class="btn btn-blue" style="padding:.65rem 1.5rem;font-size:.85rem" onclick="generateReport()">
+          📥 Generate &amp; Download PDF
+        </button>
+        <div id="report-status" style="margin-top:.75rem;font-size:.75rem;color:var(--txt2)"></div>
+      </div>
+
+      <div class="card" style="margin-top:1rem">
+        <div class="sec-title" style="margin-bottom:.65rem">What's included in the report</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem .9rem">
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Daily summary per block (2W, 4W, Total, Avg Occupancy)</div>
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Peak hour highlight with traffic level</div>
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Hourly vehicle count breakdown table</div>
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>All detected license plates for the day</div>
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Branded header with college name &amp; date</div>
+          <div style="display:flex;gap:.5rem;font-size:.75rem;color:var(--txt2);align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span>Auto-saved to <code style="color:var(--txt)">reports/</code> folder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal" id="qr-modal">
+  <div class="modal-box" style="text-align:center;position:relative">
+    <span class="modal-x" onclick="closeQRModal()">✕</span>
+    <div class="modal-title" style="justify-content:center">🎫 Parking Reservation QR</div>
+    <img id="qr-modal-img" src="" alt="QR" class="qr-img" style="width:200px;height:200px"/>
+    <div id="qr-modal-details" style="margin-top:1rem;text-align:left"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONSTANTS & STATE
+// ═══════════════════════════════════════════════
+const NUM_SLOTS    = 4;
+const SLOT_NAMES   = ['Block A','Block B','Block C','Block D'];
+const SLOT_LETTERS = ['A','B','C','D'];
+const SLOT_COLORS  = ['#00dba0','#4da8ff','#ffba40','#b580ff'];
+const VEH_COLORS   = {Bicycle:'#00dba0',Motorcycle:'#00b87a',Car:'#4da8ff',Bus:'#ff4d73',Truck:'#b580ff'};
+
+const slotData = Array.from({length:NUM_SLOTS},()=>({
+  running:false,fps:0,two:0,four:0,total:0,
+  car_pct:0,bike_pct:0,avail_cars:50,avail_bikes:300,
+  max_cars:50,max_bikes:300,breakdown:[],history:[],
+  plates:[],uploadedPath:null,_wasRunning:false
+}));
+const srcType = Array(NUM_SLOTS).fill('video');
+let breakdownTab=-1, histTab=0;
+let currentQRCode=null, currentQRSlot=null;
+let notifPanelOpen=false;
+let lastNotifCount=0;
+
+// ═══════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ═══════════════════════════════════════════════
+function switchPage(name,btn){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('main-toolbar').style.display = name==='dashboard' ? 'flex' : 'none';
+  if(name==='analytics') loadPeakData();
+  if(name==='plates')    loadPlates();
+  if(name==='reservations') loadReservations();
+  if(name==='reports'){
+    const d = new Date(); document.getElementById('report-date').value = d.toISOString().slice(0,10);
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  BUILD SLOT CARDS
+// ═══════════════════════════════════════════════
+function buildSlotCards(){
+  document.getElementById('slots-grid').innerHTML = SLOT_LETTERS.map((L,i)=>`
+  <div class="slot-card" id="sc-${i}">
+    <div class="slot-hdr">
+      <div class="slot-id">${L}</div>
+      <div class="slot-title-w">
+        <div class="slot-title">${SLOT_NAMES[i]}</div>
+        <div class="slot-src" id="src-hint-${i}">No source set</div>
+      </div>
+      <div class="slot-badges">
+        <span class="live-badge idle" id="badge-${i}">Idle</span>
+        <span class="fps-lbl" id="fps-${i}">&#8211;</span>
+      </div>
+    </div>
+    <div class="video-wrap">
+      <img class="slot-feed" id="feed-${i}" alt=""/>
+      <div class="slot-ph" id="ph-${i}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3l4 4-4 4M8 3L4 7l4 4"/></svg>
+        <span>Configure source &amp; start</span>
+      </div>
+      <div class="src-ov" id="ov-${i}">
+        <div style="font-size:.75rem;font-weight:600">Configure ${SLOT_NAMES[i]}</div>
+        <div class="src-tabs">
+          <button class="src-tab active" onclick="switchSrcTab(${i},'video',this)">&#128193; Video</button>
+          <button class="src-tab"        onclick="switchSrcTab(${i},'upload',this)">&#8679; Upload</button>
+          <button class="src-tab"        onclick="switchSrcTab(${i},'webcam',this)">&#128247; Webcam</button>
+        </div>
+        <div class="src-panel active" id="sp-video-${i}">
+          <div style="font-size:.63rem;color:var(--txt2);text-align:center">Video path or RTSP URL</div>
+          <input class="src-input" id="src-path-${i}" placeholder="video.mp4  |  rtsp://..." value="video.mp4"/>
+        </div>
+        <div class="src-panel" id="sp-upload-${i}">
+          <div class="upload-drop" id="ud-${i}" onclick="document.getElementById('fi-${i}').click()">
+            <div style="font-size:1.1rem;margin-bottom:.2rem">&#128194;</div>
+            Click to upload video<br/><span style="font-size:.6rem;color:var(--txt3)">mp4 &middot; avi &middot; mov &middot; mkv</span>
+          </div>
+          <input type="file" class="file-inp" id="fi-${i}" accept=".mp4,.avi,.mov,.mkv,.webm" onchange="handleUpload(${i},this)"/>
+        </div>
+        <div class="src-panel" id="sp-webcam-${i}">
+          <div style="font-size:.63rem;color:var(--txt2);text-align:center">Camera index (0=default)</div>
+          <input class="src-input" id="src-cam-${i}" placeholder="Camera index" value="${i}"/>
+        </div>
+        <div style="display:flex;gap:.35rem;width:100%">
+          <button class="btn btn-green" style="flex:1;justify-content:center" onclick="startSlot(${i})">&#9654; Start ${L}</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleOv(${i})">&#x2715;</button>
+        </div>
+      </div>
+    </div>
+    <div class="plates-strip" id="plates-strip-${i}">
+      <span class="plates-lbl">LPR:</span>
+      <span style="font-size:.62rem;color:var(--txt3)">No plates yet</span>
+    </div>
+    <div class="slot-stats">
+      <div class="ss"><div class="ss-lbl">2-Wheelers</div><div class="ss-val cv-g" id="s2-${i}">0</div><div class="ss-sub">in zone</div></div>
+      <div class="ss"><div class="ss-lbl">Cars/Heavy</div><div class="ss-val cv-b" id="s4-${i}">0</div><div class="ss-sub">in zone</div></div>
+      <div class="ss"><div class="ss-lbl">Total</div>     <div class="ss-val cv-a" id="st-${i}">0</div><div class="ss-sub">in zone</div></div>
+      <div class="ss"><div class="ss-lbl">Car Slots</div> <div class="ss-val cv-r" id="sac-${i}">50</div><div class="ss-sub">free</div></div>
+    </div>
+    <div class="slot-footer">
+      <button class="btn btn-green btn-sm" id="btn-start-${i}" onclick="startSlot(${i})">&#9654; Start</button>
+      <button class="btn btn-red   btn-sm" id="btn-stop-${i}"  onclick="stopSlot(${i})"  disabled>&#9632; Stop</button>
+      <button class="btn btn-amber btn-sm" onclick="snapshotSlot(${i})">&#128247;</button>
+      <div class="sp"></div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleOv(${i})">&#9881; Source</button>
+    </div>
+  </div>`).join('');
+}
+
+function buildSummaryRows(){
+  document.getElementById('slot-summary-rows').innerHTML = SLOT_NAMES.map((n,i)=>`
+    <div style="display:flex;align-items:center;gap:.5rem;padding:.38rem 0;border-bottom:1px solid var(--border)">
+      <div style="width:7px;height:7px;border-radius:50%;background:${SLOT_COLORS[i]};flex-shrink:0"></div>
+      <span style="font-size:.7rem;flex:1">${n}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;min-width:26px;text-align:right;color:${SLOT_COLORS[i]}" id="sr-two-${i}">0</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;min-width:26px;text-align:right;color:var(--blue)"   id="sr-four-${i}">0</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;min-width:26px;text-align:right;color:var(--amber)"  id="sr-tot-${i}">0</span>
+    </div>`).join('');
+}
+
+function buildPerSlotCap(){
+  document.getElementById('per-slot-cap').innerHTML = SLOT_LETTERS.map((L,i)=>`
+    <div class="cap-row-sm">
+      <div class="cap-head">
+        <span class="cap-head-lbl" style="color:${SLOT_COLORS[i]}">${L} &#8212; Cars</span>
+        <span class="cap-head-pct" id="pcap-pct-${i}">0%</span>
+      </div>
+      <div class="cap-bg"><div class="cap-fg" id="pcap-bar-${i}" style="width:0%;background:${SLOT_COLORS[i]}"></div></div>
+      <div class="cap-sub" id="pcap-sub-${i}">0 / 50</div>
+    </div>`).join('');
+}
+
+function buildSgoGrid(){
+  document.getElementById('sgo-grid').innerHTML = SLOT_NAMES.map((n,i)=>`
+    <div class="sgo-cell">
+      <div class="sgo-name" style="color:${SLOT_COLORS[i]}">${n}</div>
+      <div style="display:flex;gap:.3rem;align-items:baseline">
+        <span class="sgo-v" id="sgo-t-${i}" style="color:${SLOT_COLORS[i]}">0</span>
+        <span class="sgo-u">vehicles</span>
+      </div>
+      <div style="font-size:.56rem;color:var(--txt3);margin-top:2px" id="sgo-sub-${i}">—</div>
+      <div class="cap-bg" style="margin-top:4px;height:3px">
+        <div class="sgo-bar" id="sgo-bar-${i}" style="width:0%;background:${SLOT_COLORS[i]};height:3px;border-radius:99px;transition:width .6s"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  CHARTS
+// ═══════════════════════════════════════════════
+function makeLineChart(id){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'2-Wheelers',data:[],borderColor:'#00dba0',backgroundColor:'rgba(0,219,160,.07)',tension:.4,fill:true,pointRadius:0,borderWidth:1.5},
+      {label:'Cars/Heavy',data:[],borderColor:'#4da8ff',backgroundColor:'rgba(77,168,255,.07)',tension:.4,fill:true,pointRadius:0,borderWidth:1.5},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{labels:{color:'#677a92',font:{size:10},boxWidth:8}}},
+      scales:{x:{display:false},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#344556',font:{size:9}}}}}
+  });
+}
+function makeBarChart(id, labels=[], data=[]){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bar',
+    data:{labels,datasets:[{label:'Avg Vehicles',data,backgroundColor:'rgba(77,168,255,.5)',borderColor:'#4da8ff',borderWidth:1,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#677a92',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'}},
+              y:{beginAtZero:true,ticks:{color:'#344556',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'}}}}
+  });
+}
+function makeStackedChart(id){
+  return new Chart(document.getElementById(id).getContext('2d'),{
+    type:'bar',
+    data:{labels:[],datasets:[
+      {label:'2-Wheelers',data:[],backgroundColor:'rgba(0,219,160,.6)',borderRadius:3},
+      {label:'Cars/Heavy',data:[],backgroundColor:'rgba(77,168,255,.6)',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},
+      plugins:{legend:{labels:{color:'#677a92',font:{size:10},boxWidth:8}}},
+      scales:{x:{stacked:true,ticks:{color:'#677a92',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'}},
+              y:{stacked:true,beginAtZero:true,ticks:{color:'#344556',font:{size:9}},grid:{color:'rgba(255,255,255,.04)'}}}}
+  });
+}
+
+const cumChart      = makeLineChart('cum-chart');
+const slotHistChart = makeLineChart('slot-hist-chart');
+let peakChart=null, peakSplitChart=null;
+
+// ═══════════════════════════════════════════════
+//  SOURCE TAB SWITCHING
+// ═══════════════════════════════════════════════
+function switchSrcTab(sid,type,btn){
+  srcType[sid]=type;
+  const ov=document.getElementById('ov-'+sid);
+  ov.querySelectorAll('.src-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  ov.querySelectorAll('.src-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sp-'+type+'-'+sid).classList.add('active');
+}
+function toggleOv(sid){ document.getElementById('ov-'+sid).classList.toggle('hidden'); }
+function configAll(){ SLOT_LETTERS.forEach((_,i)=>document.getElementById('ov-'+i).classList.remove('hidden')); }
+
+// ═══════════════════════════════════════════════
+//  UPLOAD
+// ═══════════════════════════════════════════════
+async function handleUpload(sid,input){
+  const file=input.files[0]; if(!file) return;
+  const ud=document.getElementById('ud-'+sid);
+  ud.innerHTML='&#9203; Uploading…'; ud.className='upload-drop';
+  const fd=new FormData(); fd.append('video',file);
+  try{
+    const d=await(await fetch('/api/slot/'+sid+'/upload',{method:'POST',body:fd})).json();
+    if(d.status==='uploaded'){ slotData[sid].uploadedPath=d.path; ud.innerHTML='✓ '+d.filename; ud.classList.add('ok'); showToast('Slot '+SLOT_LETTERS[sid]+': uploaded'); }
+    else { ud.innerHTML='✗ '+(d.error||'Failed'); ud.classList.add('err'); }
+  }catch(e){ ud.innerHTML='✗ Network error'; ud.classList.add('err'); }
+}
+
+// ═══════════════════════════════════════════════
+//  START / STOP
+// ═══════════════════════════════════════════════
+function getSource(sid){
+  const t=srcType[sid];
+  if(t==='webcam') return {source:document.getElementById('src-cam-'+sid).value||String(sid),source_type:'webcam'};
+  if(t==='upload') return {source:slotData[sid].uploadedPath||'',source_type:'upload'};
+  return {source:document.getElementById('src-path-'+sid).value||'video.mp4',source_type:'video'};
+}
+async function startSlot(sid){
+  const {source,source_type}=getSource(sid);
+  if(!source){showToast('No source for slot '+SLOT_LETTERS[sid]);return;}
+  await fetch('/api/slot/'+sid+'/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source,source_type})});
+  document.getElementById('ov-'+sid).classList.add('hidden');
+  _setRunning(sid,true);
+  document.getElementById('src-hint-'+sid).textContent = source_type==='webcam'?'Webcam '+source:source.split(/[\\/]/).pop();
+  slotData[sid].running=slotData[sid]._wasRunning=true;
+}
+async function stopSlot(sid){
+  await fetch('/api/slot/'+sid+'/stop',{method:'POST'}); _setRunning(sid,false);
+}
+function _setRunning(sid,on){
+  document.getElementById('btn-start-'+sid).disabled=on;
+  document.getElementById('btn-stop-'+sid).disabled=!on;
+  document.getElementById('badge-'+sid).className='live-badge '+(on?'live':'idle');
+  document.getElementById('badge-'+sid).textContent=on?'Live':'Idle';
+  document.getElementById('sc-'+sid).classList.toggle('running',on);
+  if(!on){document.getElementById('feed-'+sid).style.display='none';document.getElementById('ph-'+sid).style.display='';}
+  slotData[sid].running=slotData[sid]._wasRunning=on;
+}
+async function startAll(){ for(let i=0;i<NUM_SLOTS;i++) await startSlot(i); }
+async function stopAll(){ await fetch('/api/stop_all',{method:'POST'}); for(let i=0;i<NUM_SLOTS;i++) _setRunning(i,false); }
+
+// ═══════════════════════════════════════════════
+//  POLLING
+// ═══════════════════════════════════════════════
+async function pollFrames(){
+  for(let sid=0;sid<NUM_SLOTS;sid++){
+    if(!slotData[sid].running) continue;
+    try{
+      const d=await(await fetch('/api/slot/'+sid+'/frame')).json();
+      if(d.frame){ const img=document.getElementById('feed-'+sid); img.src='data:image/jpeg;base64,'+d.frame; img.style.display='block'; document.getElementById('ph-'+sid).style.display='none'; }
+    }catch(e){}
+  }
+}
+async function pollStatus(){
+  try{ const d=await(await fetch('/api/all_status')).json(); updateCumulative(d); }catch(e){}
+  for(let sid=0;sid<NUM_SLOTS;sid++){ try{ const d=await(await fetch('/api/slot/'+sid+'/status')).json(); updateSlot(sid,d); }catch(e){} }
+  renderBreakdown(); renderSlotHist();
+}
+async function pollNotifications(){
+  try{
+    const d=await(await fetch('/api/notifications')).json();
+    const items=d.notifications||[];
+    const count=items.length;
+    const el=document.getElementById('notif-count');
+    if(count>0){ el.style.display='block'; el.textContent=count; }
+    else el.style.display='none';
+    if(count>lastNotifCount && count>0 && 'Notification' in window && Notification.permission==='granted'){
+      const latest=items[items.length-1];
+      new Notification(latest.title,{body:latest.body,icon:'/static/icons/icon-192.png'});
+    }
+    lastNotifCount=count;
+    renderNotifPanel(items);
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════
+//  UPDATE DOM
+// ═══════════════════════════════════════════════
+function updateSlot(sid,d){
+  Object.assign(slotData[sid],{running:d.running,fps:d.fps,two:d.two_zone,four:d.four_zone,total:d.total_zone,car_pct:d.car_pct,bike_pct:d.bike_pct,avail_cars:d.avail_cars,avail_bikes:d.avail_bikes,max_cars:d.max_cars,max_bikes:d.max_bikes,breakdown:d.breakdown||[],history:d.history||[],plates:d.plates||[]});
+  setText('fps-'+sid, d.running?d.fps+' FPS':'–');
+  setText('s2-'+sid, d.two_zone); setText('s4-'+sid, d.four_zone); setText('st-'+sid, d.total_zone); setText('sac-'+sid, d.avail_cars);
+  setText('sr-two-'+sid, d.two_zone); setText('sr-four-'+sid, d.four_zone); setText('sr-tot-'+sid, d.total_zone);
+  const pct=d.car_pct;
+  setText('pcap-pct-'+sid,pct+'%'); setW('pcap-bar-'+sid,pct); setText('pcap-sub-'+sid,d.four_zone+'/'+d.max_cars+' slots'); colorBar('pcap-bar-'+sid,pct,SLOT_COLORS[sid]);
+  setText('sgo-t-'+sid,d.total_zone); setText('sgo-sub-'+sid,d.two_zone+' bikes · '+d.four_zone+' cars');
+  setW('sgo-bar-'+sid,Math.min(100,Math.round(d.total_zone/(d.max_cars+d.max_bikes)*100)));
+  // plates strip
+  const ps=document.getElementById('plates-strip-'+sid);
+  if(d.plates&&d.plates.length){
+    ps.innerHTML='<span class="plates-lbl">LPR:</span>'+d.plates.map(p=>`<span class="plate-tag">${p}</span>`).join('');
+  }
+  // sync running state
+  if(d.running&&!slotData[sid]._wasRunning){ _setRunning(sid,true); }
+  else if(!d.running&&slotData[sid]._wasRunning){ slotData[sid]._wasRunning=false; slotData[sid].running=false; }
+}
+
+function updateCumulative(d){
+  setText('active-count',d.active_slots+' Active'); setText('global-ts',d.timestamp);
+  setText('cum-two',d.cum_two); setText('cum-four',d.cum_four); setText('cum-total',d.cum_total); setText('cum-active',d.active_slots);
+  setText('cum-car-pct',d.cum_car_pct+'%'); setText('cum-bike-pct',d.cum_bike_pct+'%');
+  setW('cum-car-bar',d.cum_car_pct); setW('cum-bike-bar',d.cum_bike_pct);
+  setText('cum-car-used',d.cum_four); setText('cum-car-max',d.total_max_cars); setText('cum-avail-cars',d.cum_avail_cars);
+  setText('cum-bike-used',d.cum_two); setText('cum-bike-max',d.total_max_bikes); setText('cum-avail-bikes',d.cum_avail_bikes);
+  colorBar('cum-car-bar',d.cum_car_pct,'linear-gradient(90deg,var(--blue),#74c0fc)');
+  colorBar('cum-bike-bar',d.cum_bike_pct,'linear-gradient(90deg,var(--green),#51e3bc)');
+  if(d.cum_history&&d.cum_history.length){
+    cumChart.data.labels=d.cum_history.map(h=>h.time);
+    cumChart.data.datasets[0].data=d.cum_history.map(h=>h.two);
+    cumChart.data.datasets[1].data=d.cum_history.map(h=>h.four);
+    cumChart.update('none');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  BREAKDOWN & HISTORY
+// ═══════════════════════════════════════════════
+function renderBreakdown(){
+  let items;
+  if(breakdownTab===-1){
+    const agg={};
+    for(let i=0;i<NUM_SLOTS;i++) for(const b of slotData[i].breakdown){
+      if(!agg[b.name]) agg[b.name]={name:b.name,in_zone:0,in_frame:0};
+      agg[b.name].in_zone+=b.in_zone; agg[b.name].in_frame+=b.in_frame;
+    }
+    items=Object.values(agg);
+  } else items=slotData[breakdownTab].breakdown;
+  const el=document.getElementById('breakdown-body');
+  if(!items||!items.length){el.innerHTML='<div style="font-size:.7rem;color:var(--txt3);padding:.35rem 0">No data yet</div>';return;}
+  el.innerHTML=items.map(v=>`<div class="bd-row"><div class="bd-dot" style="background:${VEH_COLORS[v.name]||'#888'}"></div><span class="bd-name">${v.name}</span><div class="bd-vals"><span class="bd-val" style="color:${VEH_COLORS[v.name]||'#888'}">${v.in_zone}</span><span class="bd-val" style="color:var(--txt3)">${v.in_frame}</span></div></div>`).join('');
+}
+function setBreakdownTab(sid,btn){ breakdownTab=sid; document.querySelectorAll('#breakdown-tabs .stab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderBreakdown(); }
+function renderSlotHist(){
+  const h=slotData[histTab].history; if(!h||!h.length) return;
+  slotHistChart.data.labels=h.map(x=>x.time);
+  slotHistChart.data.datasets[0].data=h.map(x=>x.two); slotHistChart.data.datasets[0].borderColor=SLOT_COLORS[histTab];
+  slotHistChart.data.datasets[1].data=h.map(x=>x.four); slotHistChart.update('none');
+}
+function setHistTab(sid,btn){ histTab=sid; document.querySelectorAll('#hist-tabs .stab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderSlotHist(); }
+
+// ═══════════════════════════════════════════════
+//  SNAPSHOT
+// ═══════════════════════════════════════════════
+async function snapshotSlot(sid){
+  const d=await(await fetch('/api/slot/'+sid+'/snapshot',{method:'POST'})).json();
+  showToast(d.status==='saved'?'📸 '+SLOT_LETTERS[sid]+': saved':'No frame — start first');
+}
+function snapshotAll(){ for(let i=0;i<NUM_SLOTS;i++) snapshotSlot(i); }
+
+// ═══════════════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function toggleNotifPanel(){
+  notifPanelOpen=!notifPanelOpen;
+  document.getElementById('notif-panel').classList.toggle('open',notifPanelOpen);
+}
+function closeNotifPanel(){ notifPanelOpen=false; document.getElementById('notif-panel').classList.remove('open'); }
+async function clearNotifs(){
+  await fetch('/api/notifications/clear',{method:'POST'});
+  lastNotifCount=0;
+  document.getElementById('notif-count').style.display='none';
+  document.getElementById('notif-body').innerHTML='<div class="notif-empty">No alerts yet</div>';
+}
+function renderNotifPanel(items){
+  const el=document.getElementById('notif-body');
+  if(!items||!items.length){el.innerHTML='<div class="notif-empty">No alerts yet</div>';return;}
+  el.innerHTML=[...items].reverse().map(n=>`
+    <div class="notif-item">
+      <div class="notif-icon">${n.title.includes('🚨')?'🚨':'⚠️'}</div>
+      <div class="notif-text">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-body-txt">${n.body}</div>
+        <div class="notif-time">${n.ts}</div>
+      </div>
+    </div>`).join('');
+}
+function requestNotifPermission(){
+  if('Notification' in window && Notification.permission==='default'){
+    Notification.requestPermission();
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  PEAK HOUR ANALYTICS
+// ═══════════════════════════════════════════════
+async function loadPeakData(){
+  const days=document.getElementById('peak-days').value;
+  try{
+    const d=await(await fetch('/api/peak_hours?days='+days)).json();
+    if(d.error){showToast('Error: '+d.error);return;}
+    setText('peak-hour-val', d.peak_label||'N/A');
+    setText('peak-hour-sub', d.peak_total?`avg ${d.peak_total} vehicles — over last ${d.days_analyzed} days`:'No data yet. Start detection to collect data.');
+    const labels=d.hourly.map(h=>h.label);
+    const totals=d.hourly.map(h=>h.avg_total);
+    const twos=d.hourly.map(h=>h.avg_two);
+    const fours=d.hourly.map(h=>h.avg_four);
+    // Bar chart
+    if(peakChart) peakChart.destroy();
+    peakChart=makeBarChart('peak-chart',labels,totals);
+    // Stacked chart
+    if(peakSplitChart) peakSplitChart.destroy();
+    peakSplitChart=makeStackedChart('peak-split-chart');
+    peakSplitChart.data.labels=labels;
+    peakSplitChart.data.datasets[0].data=twos;
+    peakSplitChart.data.datasets[1].data=fours;
+    peakSplitChart.update();
+    // Table
+    const traffic=v=>v>80?'<span style="color:var(--red)">● High</span>':v>40?'<span style="color:var(--amber)">● Medium</span>':'<span style="color:var(--green)">● Low</span>';
+    document.getElementById('peak-table-wrap').innerHTML=`
+      <table class="plates-table">
+        <thead><tr><th>Hour</th><th>Avg 2-Wheelers</th><th>Avg Cars/Heavy</th><th>Avg Total</th><th>Traffic</th></tr></thead>
+        <tbody>${d.hourly.map(h=>`<tr><td><b>${h.label}</b></td><td style="color:var(--green)">${h.avg_two}</td><td style="color:var(--blue)">${h.avg_four}</td><td style="color:var(--amber);font-family:'JetBrains Mono',monospace">${h.avg_total}</td><td>${traffic(h.avg_total)}</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--txt3);text-align:center;padding:1rem">No data yet — run detection to collect peak hour stats</td></tr>'}</tbody>
+      </table>`;
+  }catch(e){showToast('Failed to load peak data');}
+}
+
+// ═══════════════════════════════════════════════
+//  LICENSE PLATES
+// ═══════════════════════════════════════════════
+async function loadPlates(){
+  const slot=document.getElementById('plate-slot-filter').value;
+  try{
+    const url='/api/plates?limit=100'+(slot!==''?'&slot='+slot:'');
+    const d=await(await fetch(url)).json();
+    const statusEl=document.getElementById('lpr-status');
+    // Check if OCR is working by seeing if we got any plates
+    statusEl.textContent=d.plates&&d.plates.length?'Active — plates detected':'Standby — start detection';
+    statusEl.style.color=d.plates&&d.plates.length?'var(--green)':'var(--txt2)';
+    if(!d.plates||!d.plates.length){
+      document.getElementById('plates-table-wrap').innerHTML='<div style="color:var(--txt3);font-size:.78rem;padding:1rem 0;text-align:center">No plates detected yet.<br/>Start detection on a slot with cars to begin reading plates.<br/><span style="color:var(--txt3);font-size:.7rem">Requires: pip install easyocr</span></div>';
+      return;
+    }
+    document.getElementById('plates-table-wrap').innerHTML=`
+      <table class="plates-table">
+        <thead><tr><th>Time</th><th>Block</th><th>Plate Number</th><th>Confidence</th></tr></thead>
+        <tbody>${d.plates.map(p=>`
+          <tr>
+            <td style="font-family:'JetBrains Mono',monospace;color:var(--txt2)">${p.ts.slice(11,19)}</td>
+            <td><span style="color:${SLOT_COLORS[p.slot_id]}">Block ${SLOT_LETTERS[p.slot_id]}</span></td>
+            <td><span class="plate-chip">${p.plate}</span></td>
+            <td style="color:var(--txt2)">${(p.confidence*100).toFixed(0)}%</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }catch(e){showToast('Failed to load plates');}
+}
+
+// ═══════════════════════════════════════════════
+//  RESERVATIONS
+// ═══════════════════════════════════════════════
+async function createReservation(){
+  const payload={
+    slot_id: document.getElementById('res-slot').value,
+    name:    document.getElementById('res-name').value.trim(),
+    vehicle_no: document.getElementById('res-vehicle').value.trim().toUpperCase(),
+    date:    document.getElementById('res-date').value,
+    start_time: document.getElementById('res-start').value,
+    end_time:   document.getElementById('res-end').value,
+  };
+  for(const[k,v] of Object.entries(payload)){
+    if(!v){showToast('Please fill in: '+k.replace('_',' '));return;}
+  }
+  try{
+    const d=await(await fetch('/api/reservations/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+    if(d.error){showToast('Error: '+d.error);return;}
+    currentQRCode=d.qr_code; currentQRSlot=d.slot_name;
+    // Show QR
+    const qrSrc='/api/reservations/'+d.qr_code+'/qr_image';
+    document.getElementById('qr-img-preview').src=qrSrc;
+    document.getElementById('qr-details').innerHTML=`
+      <div class="qr-detail-row"><span class="qr-detail-key">Slot</span><span class="qr-detail-val">${d.slot_name}</span></div>
+      <div class="qr-detail-row"><span class="qr-detail-key">Name</span><span class="qr-detail-val">${payload.name}</span></div>
+      <div class="qr-detail-row"><span class="qr-detail-key">Vehicle</span><span class="qr-detail-val">${payload.vehicle_no}</span></div>
+      <div class="qr-detail-row"><span class="qr-detail-key">Date</span><span class="qr-detail-val">${payload.date}</span></div>
+      <div class="qr-detail-row"><span class="qr-detail-key">Time</span><span class="qr-detail-val">${payload.start_time} – ${payload.end_time}</span></div>
+      <div class="qr-detail-row"><span class="qr-detail-key">Code</span><span class="qr-detail-val" style="color:var(--green)">${d.qr_code}</span></div>`;
+    document.getElementById('qr-preview-box').classList.add('show');
+    showToast('✓ Reservation created for '+d.slot_name);
+    loadReservations();
+  }catch(e){showToast('Failed to create reservation');}
+}
+
+async function loadReservations(filterStatus){
+  try{
+    const qs=filterStatus?'?status='+filterStatus:'';
+    const d=await(await fetch('/api/reservations'+qs)).json();
+    if(!d.reservations||!d.reservations.length){
+      document.getElementById('res-table-wrap').innerHTML='<div style="color:var(--txt3);font-size:.78rem;padding:1rem 0;text-align:center">No reservations found</div>';
+      return;
+    }
+    const statusColor={pending:'#f5c842',approved:'#00dba0',active:'#00dba0',cancelled:'#ff4d73'};
+    document.getElementById('res-table-wrap').innerHTML=`
+      <table class="res-table">
+        <thead><tr><th>Date</th><th>Block</th><th>Name</th><th>Vehicle</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${d.reservations.map(r=>`
+          <tr>
+            <td style="color:var(--txt2)">${r.date}</td>
+            <td style="color:${SLOT_COLORS[r.slot_id]}">${r.slot_name}</td>
+            <td>${r.name}</td>
+            <td><span class="plate-chip">${r.vehicle_no}</span></td>
+            <td style="color:var(--txt2);font-family:'JetBrains Mono',monospace;font-size:.65rem">${r.start_time}–${r.end_time}</td>
+            <td><span style="font-size:.65rem;padding:.18rem .5rem;border-radius:20px;font-weight:600;background:${statusColor[r.status]||'#677a92'}22;color:${statusColor[r.status]||'#677a92'};border:1px solid ${statusColor[r.status]||'#677a92'}44">${r.status.toUpperCase()}</span></td>
+            <td style="display:flex;gap:.3rem;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="showQR('${r.qr_code}')">QR</button>
+              ${r.status==='pending'?`<button class="btn btn-green btn-sm" onclick="approveRes('${r.qr_code}')">✓ Approve</button>`:''}
+              ${(r.status==='pending'||r.status==='approved'||r.status==='active')?`<button class="btn btn-red btn-sm" onclick="cancelRes('${r.qr_code}')">✕ Cancel</button>`:''}
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }catch(e){showToast('Failed to load reservations');}
+}
+
+async function showQR(qrCode){
+  document.getElementById('qr-modal-img').src='/api/reservations/'+qrCode+'/qr_image';
+  document.getElementById('qr-modal').classList.add('open');
+}
+function closeQRModal(){ document.getElementById('qr-modal').classList.remove('open'); }
+
+async function approveRes(qrCode){
+  await fetch('/api/reservations/'+qrCode+'/approve',{method:'POST'});
+  showToast('Reservation approved ✓'); loadReservations();
+}
+
+async function cancelRes(qrCode){
+  if(!confirm('Cancel this reservation?')) return;
+  await fetch('/api/reservations/'+qrCode+'/cancel',{method:'POST'});
+  showToast('Reservation cancelled'); loadReservations();
+}
+
+function downloadQR(){
+  if(!currentQRCode) return;
+  const a=document.createElement('a');
+  a.href='/api/reservations/'+currentQRCode+'/qr_image';
+  a.download='parking_qr_'+currentQRCode+'.png';
+  a.click();
+}
+function printQR(){
+  const img=document.getElementById('qr-img-preview').src;
+  const w=window.open('');
+  w.document.write('<html><body style="text-align:center"><img src="'+img+'" style="width:300px"/><br/><p>Scan to verify reservation</p></body></html>');
+  w.print(); w.close();
+}
+
+// ═══════════════════════════════════════════════
+//  PDF REPORTS
+// ═══════════════════════════════════════════════
+async function generateReport(){
+  const date=document.getElementById('report-date').value;
+  if(!date){showToast('Select a date first');return;}
+  const statusEl=document.getElementById('report-status');
+  statusEl.innerHTML='<span style="color:var(--amber)">⏳ Generating PDF… please wait</span>';
+  try{
+    const resp=await fetch('/api/report/pdf?date='+date);
+    if(!resp.ok){
+      const d=await resp.json();
+      statusEl.innerHTML='<span style="color:var(--red)">✗ '+( d.error||'Failed')+'</span>';
+      return;
+    }
+    const blob=await resp.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='parking_report_'+date+'.pdf'; a.click();
+    statusEl.innerHTML='<span style="color:var(--green)">✓ Report downloaded successfully</span>';
+    setTimeout(()=>statusEl.innerHTML='',4000);
+  }catch(e){
+    statusEl.innerHTML='<span style="color:var(--red)">✗ '+e.message+'</span>';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+function setW(id,pct){ const e=document.getElementById(id); if(e) e.style.width=pct+'%'; }
+function colorBar(id,pct,def){ const e=document.getElementById(id); if(!e) return; e.style.background=pct>85?'linear-gradient(90deg,var(--red),#ff7a96)':pct>60?'linear-gradient(90deg,var(--amber),#ffd27a)':def; }
+function showToast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+buildSlotCards(); buildSummaryRows(); buildPerSlotCap(); buildSgoGrid();
+
+// Set today's date for reservation form
+const today=new Date(); document.getElementById('res-date').value=today.toISOString().slice(0,10);
+document.getElementById('report-date').value=today.toISOString().slice(0,10);
+
+requestNotifPermission();
+
+setInterval(pollFrames,  110);
+setInterval(pollStatus,  900);
+setInterval(pollNotifications, 3000);
+pollStatus(); pollNotifications();
+</script>
+</body>
+</html>
